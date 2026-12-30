@@ -1,6 +1,6 @@
 [build]
   publish = "site"
-  command = ""
+  command = "echo 'XmIne static site — no build step'"
 
 [[headers]]
   for = "/*"
