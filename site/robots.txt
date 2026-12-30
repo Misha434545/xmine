@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xmine-launcher.tkatchuk-miha.workers.dev/sitemap.xml
+Sitemap: https://xmine.tkatchuk-miha.workers.dev/sitemap.xml
