@@ -1,0 +1,10 @@
+node_modules/
+dist/
+site/downloads/*.exe
+site-light.zip
+assets/logo_*.png
+site/_*.html
+site/_*.js
+_*.js
+_*.ps1
+*.log

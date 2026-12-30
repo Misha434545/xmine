@@ -1,0 +1,50 @@
+{
+  "name": "xmine-launcher",
+  "version": "1.0.0",
+  "description": "XmIne — сучасний лаунчер Minecraft з неотрайбал-дизайном, маскотом і темами",
+  "main": "electron/main.js",
+  "author": "XmIne",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win portable",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.xmine.launcher",
+    "productName": "XmIne",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "lib/**/*",
+      "public/**/*",
+      "server.js",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "XmIne.exe"
+    },
+    "portable": {
+      "artifactName": "XmIne.exe"
+    },
+    "asar": true,
+    "compression": "maximum"
+  }
+}

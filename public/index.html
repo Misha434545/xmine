@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="neotribal" data-desktop="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XmIne — Launcher</title>
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="/css/themes.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Reusable tribal sigil symbol for brand mark -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="xm-sigil" viewBox="0 0 64 64">
+      <path d="M32 3 39 19 32 15 25 19Z M32 61 39 45 32 49 25 45Z M2 32 18 25 15 32 18 39Z M62 32 46 25 49 32 46 39Z" fill="currentColor"/>
+      <path d="M32 9 52 21 56 40 45 55 32 61 19 55 8 40 12 21Z" fill="currentColor"/>
+      <path d="M32 17 45 25 48 39 40 49 32 54 24 49 16 39 19 25Z" fill="var(--bg)"/>
+      <path d="M17 32 29 36 24 42 15 39Z M47 32 35 36 40 42 49 39Z" fill="currentColor"/>
+      <path d="M32 38 36 46 28 46Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Neo-tribal ornamental filigree layers -->
+  <div class="tribal-decor tribal-top-left" aria-hidden="true">
+    <svg viewBox="0 0 220 220"><path d="M0 0h190c-30 12-52 26-58 52-4 18 10 28 24 18-14 22-40 14-48-6-8-22 4-42 32-52H34c16 22 18 50 4 72-10 16-28 18-38 6V0Zm0 0v190c12-30 26-52 52-58 18-4 28 10 18 24 22-14 14-40-6-48-22-8-42 4-52 32V34c22 16 50 18 72 4 16-10 18-28 6-38H0Z" fill="currentColor" opacity=".7"/><path d="M120 8c32 8 54 32 58 64M8 120c8 32 32 54 64 58" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/></svg>
+  </div>
+  <div class="tribal-decor tribal-bottom-right" aria-hidden="true">
+    <svg viewBox="0 0 220 220"><path d="M220 220H30c30-12 52-26 58-52 4-18-10-28-24-18 14-22 40-14 48 6 8 22-4 42-32 52h130c-16-22-18-50-4-72 10-16 28-18 38-6v190Zm0 0V30c-12 30-26 52-52 58-18 4-28-10-18-24-22 14-14 40 6 48 22 8 42-4 52-32v130c-22-16-50-18-72-4-16 10-18 28-6 38h142Z" fill="currentColor" opacity=".7"/></svg>
+  </div>
+  <div class="tribal-decor tribal-mid-left" aria-hidden="true">
+    <svg viewBox="0 0 120 300"><path d="M0 0c26 30 30 66 8 96-16 22-10 48 14 54-26 12-42 40-22 68 18 26 16 56-0 82H0V0Z" fill="currentColor" opacity=".45"/><path d="M14 18c24 42 20 82-2 110M12 190c22 30 18 68-4 92" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  </div>
+  <div class="cursor-trail-layer" id="cursorTrail" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Sidebar rail -->
+    <aside class="sidebar">
+      <div class="brand" title="XmIne">
+        <img src="/logo.png" class="brand-mark" alt="XmIne">
+      </div>
+      <div class="brand-word">XmIne</div>
+
+      <nav class="nav" aria-label="Головна навігація">
+        <div class="nav-indicator" id="navIndicator"></div>
+        <button class="nav-btn active" data-view="home" title="Головна">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5Z"/></svg>
+          <span>Головна</span>
+        </button>
+        <button class="nav-btn" data-view="profile" title="Особистий кабінет">
+          <svg viewBox="0 0 24 24"><path d="M12 3 20 7v9l-8 5-8-5V7l8-4Zm0 3.2L7 8.6v6.8l5 3.1 5-3.1V8.6l-5-2.4Zm0 2.3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
+          <span>Кабінет</span>
+        </button>
+        <button class="nav-btn" data-view="builds" title="Мої збірки">
+          <svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 2.5L5 8.3v7.4l7 3.8 7-3.8V8.3l-7-3.8ZM9 10h6v2H9v-2Zm0 4h6v2H9v-2Z"/></svg>
+          <span>Збірки</span>
+        </button>
+        <button class="nav-btn" data-view="versions" title="Версії та інстанси">
+          <svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 2.3L4.5 8.2 12 12.2l7.5-4L12 4.3ZM5 10.3v5.6l6 3.3v-5.6l-6-3.3Zm8 8.9 6-3.3v-5.6l-6 3.3v5.6Z"/></svg>
+          <span>Версії</span>
+        </button>
+        <button class="nav-btn" data-view="mods" title="Моди">
+          <svg viewBox="0 0 24 24"><path d="M10 3a3 3 0 0 1 4.9 2.3V7h2A3 3 0 0 1 20 10v1h1a2 2 0 0 1 0 4h-1v1a3 3 0 0 1-3 3h-2v1.7A3 3 0 0 1 10 23a3 3 0 0 1-3-3v-2H5a3 3 0 0 1-3-3v-2H1a2 2 0 0 1 0-4h1V9a3 3 0 0 1 3-3h2V5.3A3 3 0 0 1 10 3Z"/><circle cx="11" cy="12" r="2.2"/></svg>
+          <span>Моди</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-btn nav-bottom-btn" data-view="console" title="Консоль">
+          <svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2 3v2.5l3 2.5-3 2.5V17l5-5-5-5Zm6 9h8v-2h-8v2Z"/></svg>
+          <span>Консоль</span>
+        </button>
+        <button class="icon-btn theme-cycle" id="themeCycle" title="Змінити тему">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5-.4-.9-.9-.9h-1.4a1 1 0 0 0-.9 1.4c.3.8.5 1.6.5 2.5a6.6 6.6 0 1 1-6.6-6.6c.9 0 1.7.2 2.5.5a1 1 0 0 0 1.4-.9V6.9c0-.5-.4-.9-.9-.9H12Z"/></svg>
+        </button>
+        <button class="icon-btn" data-view="settings" title="Налаштування">
+          <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5a.5.5 0 0 0 .6.2l2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="page-title-wrap">
+            <h1 id="pageTitle">Готові до пригоди?</h1>
+            <p id="pageSubtitle">Оберіть версію та запустіть гру одним натиском</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="online-chip" id="onlineChip" title="Онлайн на сервері">
+            <span class="online-dot" id="onlineDot"></span>
+            <span id="onlineChipText">Онлайн: …</span>
+          </button>
+          <button class="version-pill" id="versionPill" title="Змінити версію">
+            <span class="pill-dot" id="pillDot"></span>
+            <span id="pillText">Завантаження…</span>
+            <svg viewBox="0 0 24 24" class="chev"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button class="account-chip" id="accountChip" title="Профіль гравця">
+            <span class="avatar" id="avatar">M</span>
+            <span class="account-name" id="accountName">Mansmana</span>
+          </button>
+          <div class="window-controls desktop-only">
+            <button class="win-btn" id="winMin" title="Згорнути">
+              <svg viewBox="0 0 24 24"><path d="M4 11h16v2H4z"/></svg>
+            </button>
+            <button class="win-btn" id="winMax" title="Розгорнути">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4V4Zm2 2v12h12V6H6Z"/></svg>
+            </button>
+            <button class="win-btn win-close" id="winClose" title="Закрити XmIne">
+              <svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4Z" transform="translate(2 0)"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <!-- HOME -->
+        <section class="view active" id="view-home">
+          <div class="hero stagger" style="--i:0">
+            <div class="hero-copy">
+              <div class="hero-eyebrow">
+                <span class="live-dot"></span>
+                <span id="heroBadge">NEOFORGE 1.21.1</span>
+                <span class="sep">•</span>
+                <span id="heroLoader">41 МОД</span>
+              </div>
+              <h2 class="hero-title" id="heroTitle">NeoForge 1.21.1</h2>
+              <p class="hero-desc" id="heroDesc">Create · Aeronautics · Sodium · Iris</p>
+              <div class="hero-tags" id="heroTags"></div>
+              <div class="hero-actions">
+                <button class="play-btn" id="playBtn">
+                  <span class="play-sheen"></span>
+                  <span class="play-icon" id="playIcon">
+                    <svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5L7 4.5Z"/></svg>
+                  </span>
+                  <span class="play-label" id="playLabel">Запустити гру</span>
+                  <span class="play-progress" id="playProgress"></span>
+                </button>
+                <button class="ghost-btn" id="heroConsoleBtn">
+                  <svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2 3v2.5l3 2.5-3 2.5V17l5-5-5-5Zm6 9h8v-2h-8v2Z"/></svg>
+                  Консоль
+                </button>
+              </div>
+              <div class="status-line" id="statusLine">Усе готово до запуску</div>
+            </div>
+
+            <!-- Animated neo-tribal mascot -->
+            <div class="hero-art" aria-label="Маскот XmIne">
+              <div class="mascot-stage" id="mascotStage">
+                <div class="m-sigil-ring ring-outer"></div>
+                <div class="m-sigil-ring ring-inner"></div>
+                <div class="m-spark sp1"></div><div class="m-spark sp2"></div>
+                <div class="m-spark sp3"></div><div class="m-spark sp4"></div>
+                <button class="home-avatar-card" id="homeAvatarCard" title="Мій скін · відкрити кабінет">
+                  <canvas id="homeSkinCanvas" width="120" height="150"></canvas>
+                  <span>МІЙ СКІН</span>
+                </button>
+                <svg class="mascot" id="mascotSvg" viewBox="0 0 360 360" aria-hidden="true">
+                  <defs>
+                    <g id="xm-half">
+                      <!-- Upper horned tendril -->
+                      <path class="m-blade" d="M172 66C128 26 66 28 40 72c-16 28-6 60 22 62-16-16-14-40 4-56 26-22 66-18 98 10Z"/>
+                      <path class="m-blade" d="M40 72 12 50l18 42Z"/>
+                      <path class="m-blade" d="M66 78 42 34l34 34Z"/>
+                      <path class="m-blade" d="M40 96 8 104l30 16Z"/>
+                      <!-- Middle wing blade -->
+                      <path class="m-blade" d="M162 112c-44-24-88-8-100 36-8 30 8 56 34 60-22-18-22-44-8-64 18-24 50-26 78-10Z"/>
+                      <path class="m-blade" d="M62 148 26 142l30 26Z"/>
+                      <path class="m-blade" d="M62 190 34 226l40-20Z"/>
+                      <!-- Lower sweeping thorn -->
+                      <path class="m-blade" d="M96 208c-24 32-14 80 22 104-14-30-12-60 10-80Z"/>
+                      <path class="m-blade" d="M82 288 58 320l46-14Z"/>
+                      <!-- Thin filigree -->
+                      <path class="m-filigree" d="M150 76c-46-32-96-14-98 28-2 22 12 34 26 30"/>
+                      <path class="m-filigree" d="M118 232c-30 18-40 50-24 76"/>
+                      <!-- Ear -->
+                      <path class="m-blade" d="M118 104 96 44l46 42-22 30Z"/>
+                      <!-- Cheek spike -->
+                      <path class="m-blade" d="M106 156 62 144l36 32Z"/>
+                      <!-- Brow blade -->
+                      <path class="m-blade" d="M104 132c22-8 44 2 58 14-22-6-40-6-58 2Z"/>
+                      <!-- Eye slit -->
+                      <path class="m-eye" d="M116 146 156 158 138 172 110 160Z"/>
+                      <!-- Whisker thorn -->
+                      <path class="m-blade" d="M100 190 56 196l40 8Z"/>
+                    </g>
+                  </defs>
+                  <g class="m-tendrils">
+                    <use href="#xm-half"/>
+                    <use href="#xm-half" transform="translate(360,0) scale(-1,1)"/>
+                  </g>
+                  <!-- Center crown & chin -->
+                  <path class="m-blade m-crown" d="M180 8 194 70 180 58 166 70Z"/>
+                  <path class="m-blade m-chin" d="M180 256v70l-12-44h24Z"/>
+                  <!-- Face mask -->
+                  <path class="m-mask" d="M180 84 226 106 238 158 220 214 180 256 140 214 122 158 134 106Z"/>
+                  <path class="m-blade" d="M180 100 192 126 180 120 168 126Z"/>
+                  <path class="m-blade" d="M180 176 190 196 170 196Z"/>
+                  <path class="m-mouth" d="M154 212 166 226 180 216 194 226 206 212"/>
+                  <path class="m-filigree" d="M180 60v22M180 264v26M180 118v44"/>
+                  <circle class="m-dot" cx="180" cy="42" r="3"/>
+                  <circle class="m-dot" cx="180" cy="314" r="3"/>
+                </svg>
+              </div>
+              <div class="mascot-caption" id="mascotCaption">Сигіль-Кіт · Неотрайбал</div>
+            </div>
+          </div>
+
+          <div class="stats-row stagger" style="--i:1" id="statsRow"></div>
+
+          <!-- Server online panel -->
+          <div class="server-panel stagger" style="--i:2" id="serverPanel">
+            <div class="server-main">
+              <div class="server-head">
+                <span class="server-kicker">ОНЛАЙН СЕРВЕРА</span>
+                <span class="server-name" id="serverName">—</span>
+              </div>
+              <div class="server-counts">
+                <span class="server-online-num" id="serverOnlineNum">—</span>
+                <span class="server-online-label">гравців зараз<span id="serverMaxLabel"> / —</span></span>
+              </div>
+              <div class="server-bar"><div class="server-bar-fill" id="serverBarFill"></div></div>
+              <div class="server-meta" id="serverMeta">Підключення до сервера…</div>
+            </div>
+            <div class="server-side">
+              <label class="field-label" for="serverAddressInline">Назва або адреса сервера</label>
+              <div class="server-input-row">
+                <input type="text" id="serverAddressInline" class="text-input" placeholder="host:port">
+                <button class="icon-btn" id="serverRefresh" title="Оновити онлайн">
+                  <svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.76-6.05L13 11.5h7V4.5l-2.35 1.85Z"/></svg>
+                </button>
+              </div>
+              <button class="ghost-btn server-settings-link" data-view="settings">Налаштувати сервер</button>
+            </div>
+          </div>
+
+          <div class="quick-row stagger" style="--i:3">
+            <button class="quick-card" data-view="versions">
+              <span class="quick-icon qi-1"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 2.3L4.5 8.2 12 12.2l7.5-4L12 4.3Z"/></svg></span>
+              <span class="quick-text"><strong>Інстанси</strong><small>Керування версіями</small></span>
+              <svg class="quick-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button class="quick-card" data-view="mods">
+              <span class="quick-icon qi-2"><svg viewBox="0 0 24 24"><path d="M10 3a3 3 0 0 1 4.9 2.3V7h2A3 3 0 0 1 20 10v1h1a2 2 0 0 1 0 4h-1v1a3 3 0 0 1-3 3h-2v1.7A3 3 0 0 1 10 23a3 3 0 0 1-3-3v-2H5a3 3 0 0 1-3-3v-2H1a2 2 0 0 1 0-4h1V9a3 3 0 0 1 3-3h2V5.3A3 3 0 0 1 10 3Z"/></svg></span>
+              <span class="quick-text"><strong>Моди</strong><small>Увімкнення та пошук</small></span>
+              <svg class="quick-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button class="quick-card" data-view="settings">
+              <span class="quick-icon qi-3"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5-.4-.9-.9-.9h-1.4a1 1 0 0 0-.9 1.4c.3.8.5 1.6.5 2.5a6.6 6.6 0 1 1-6.6-6.6c.9 0 1.7.2 2.5.5a1 1 0 0 0 1.4-.9V6.9c0-.5-.4-.9-.9-.9H12Z"/></svg></span>
+              <span class="quick-text"><strong>Теми та налаштування</strong><small>Вигляд, RAM, Java, сервер</small></span>
+              <svg class="quick-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- VERSIONS -->
+        <section class="view" id="view-versions">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Версії та інстанси</h2>
+              <p>Автоматичне виявлення версій та імпорт ZIP-архівів гри</p>
+            </div>
+            <button class="accent-btn" id="importBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              Імпортувати ZIP
+            </button>
+          </div>
+          <div class="instance-grid stagger" style="--i:1" id="instanceGrid"></div>
+
+          <div class="panel install-panel stagger" style="--i:2">
+            <div class="panel-head"><h3>Завантажити версію Minecraft</h3><span class="muted">Офіційні збірки Mojang · Java завантажиться автоматично</span></div>
+            <div id="onboardingHint" class="onboarding-hint" hidden>
+              На цьому ПК ще немає Minecraft — обери версію нижче, і XmIne сам завантажить гру, бібліотеки, асети та потрібну Java.
+            </div>
+            <div class="install-row">
+              <select id="mcVersionSelect" class="text-input"><option value="">Завантаження списку версій…</option></select>
+              <button class="accent-btn" id="installVersionBtn">Завантажити версію</button>
+            </div>
+            <div class="import-progress" id="versionInstallProgress" hidden>
+              <div class="progress-track"><div class="progress-fill" id="versionFill"></div></div>
+              <div class="import-progress-text" id="versionProgressText"></div>
+            </div>
+          </div>
+
+          <div class="panel import-panel stagger" style="--i:3">
+            <div class="panel-head"><h3>Імпорт інстансу з архіву</h3><span class="muted">Папка гри з mods / config / saves</span></div>
+            <div class="import-row">
+              <input type="text" id="zipPathInput" class="text-input" placeholder="Шлях до .zip архіву…">
+              <button class="ghost-btn desktop-only" id="browseZipBtn">Обрати файл…</button>
+              <button class="accent-btn" id="importPathBtn">Розпакувати</button>
+            </div>
+            <div class="detected-zip" id="detectedZip"></div>
+            <div class="import-progress" id="importProgress" hidden>
+              <div class="progress-track"><div class="progress-fill" id="importFill"></div></div>
+              <div class="import-progress-text" id="importProgressText"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BUILDS -->
+        <section class="view" id="view-builds">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Мої збірки</h2>
+              <p>Створюй власні версії: Minecraft + Forge / NeoForge / Fabric + OptiFine + моди</p>
+            </div>
+            <button class="accent-btn" id="newBuildBtn">
+              <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+              Створити збірку
+            </button>
+          </div>
+
+          <div class="panel build-creator stagger" style="--i:1" id="buildCreator" hidden>
+            <div class="panel-head"><h3>Конструктор збірки</h3><span class="muted">Один завантажувач на збірку</span></div>
+            <div class="build-form">
+              <div>
+                <label class="field-label" for="buildNameInput">Назва збірки</label>
+                <input type="text" id="buildNameInput" class="text-input" placeholder="Наприклад: Create &amp; Explore">
+              </div>
+              <div>
+                <label class="field-label" for="buildMcSelect">Версія Minecraft</label>
+                <select id="buildMcSelect" class="text-input"><option value="1.21.1">1.21.1</option></select>
+              </div>
+            </div>
+            <div class="field-label" style="margin-top:14px">Завантажувач (вибери одне)</div>
+            <div class="loader-picker" id="loaderPicker">
+              <button class="loader-card" data-loader="forge"><strong>Forge</strong><small>Класичний модлоадер</small></button>
+              <button class="loader-card active" data-loader="neoforge"><strong>NeoForge</strong><small>Сучасний форк Forge</small></button>
+              <button class="loader-card" data-loader="fabric"><strong>Fabric</strong><small>Легкий і швидкий</small></button>
+            </div>
+            <div class="toggle-row" style="margin-top:14px">
+              <div><strong>OptiFine</strong><small>Увімкнути OptiFine (для Fabric додасться OptiFabric)</small></div>
+              <label class="switch"><input type="checkbox" id="buildOptifine"><span></span></label>
+            </div>
+            <div class="build-form-actions">
+              <button class="ghost-btn" id="buildCancelBtn">Скасувати</button>
+              <button class="accent-btn" id="buildCreateBtn">Створити та встановити</button>
+            </div>
+            <div class="import-progress" id="buildInstallProgress" hidden>
+              <div class="progress-track"><div class="progress-fill" id="buildInstallFill"></div></div>
+              <div class="import-progress-text" id="buildInstallText"></div>
+            </div>
+          </div>
+
+          <div class="builds-grid stagger" style="--i:2" id="buildsGrid"></div>
+        </section>
+
+        <!-- MODS -->
+        <section class="view" id="view-mods">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Каталог модів</h2>
+              <p>Онлайн-пошук, версії, галерея, опис та автоматичні залежності</p>
+            </div>
+            <div class="filter-chips" id="modSourceChips">
+              <button class="chip active" data-source="modrinth">Modrinth</button>
+              <button class="chip" data-source="curseforge">CurseForge</button>
+            </div>
+          </div>
+
+          <div class="mod-toolbar stagger" style="--i:1">
+            <div>
+              <label class="field-label" for="modBuildSelect">Додавати моди до збірки</label>
+              <select id="modBuildSelect" class="text-input"></select>
+            </div>
+            <div class="mod-search-box">
+              <label class="field-label" for="modSearchInput">Пошук модів онлайн</label>
+              <div class="lookup-row">
+                <input type="text" id="modSearchInput" class="text-input" placeholder="Наприклад: Create, Sodium, Iris…">
+                <button class="accent-btn" id="modSearchBtn">Знайти</button>
+              </div>
+            </div>
+          </div>
+          <div class="mod-filter-info" id="modFilterInfo"></div>
+
+          <div class="mods-grid stagger" style="--i:2" id="modResults"></div>
+
+          <div class="panel mod-detail stagger" id="modDetailPanel" hidden></div>
+
+          <div class="panel stagger" style="--i:3; margin-top:18px">
+            <div class="panel-head"><h3>Встановлені моди збірки</h3><span class="muted" id="installedModsCount">0</span></div>
+            <div class="installed-mods-list" id="installedModsList"></div>
+          </div>
+        </section>
+
+        <!-- CONSOLE -->
+        <section class="view" id="view-console">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Жива консоль</h2>
+              <p>Вихід гри та процес підготовки в реальному часі</p>
+            </div>
+            <div class="console-actions">
+              <div class="filter-chips" id="logFilters">
+                <button class="chip active" data-level="all">Усі</button>
+                <button class="chip" data-level="info">Info</button>
+                <button class="chip" data-level="warn">Warn</button>
+                <button class="chip" data-level="error">Error</button>
+              </div>
+              <button class="icon-btn" id="clearConsole" title="Очистити">
+                <svg viewBox="0 0 24 24"><path d="M6 6h12v14H6V6Zm3-3h6l1 2H8l1-2Z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="console-panel stagger" style="--i:1">
+            <div class="console-bar">
+              <span class="console-dot"></span><span class="console-dot"></span><span class="console-dot"></span>
+              <span class="console-title">xmine://game-output</span>
+              <label class="autoscroll-label"><input type="checkbox" id="autoScroll" checked> Автопрокрутка</label>
+            </div>
+            <div class="console-body" id="consoleBody">
+              <div class="console-empty" id="consoleEmpty">Консоль очікує запуску гри…</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Налаштування</h2>
+              <p>Персоналізуй вигляд і продуктивність під себе</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="panel theme-panel stagger" style="--i:1">
+              <div class="panel-head"><h3>Тема лаунчера</h3><span class="muted">17 стилів · 5 маскотів</span></div>
+              <div class="theme-gallery" id="themeGallery"></div>
+              <div class="accent-section">
+                <div class="accent-label">Акцентний колір</div>
+                <div class="accent-swatches" id="accentSwatches">
+                  <button class="swatch" data-color="#0a0a0a" style="--c:#0a0a0a"></button>
+                  <button class="swatch" data-color="#9b1c1c" style="--c:#9b1c1c"></button>
+                  <button class="swatch" data-color="#7c5cff" style="--c:#7c5cff"></button>
+                  <button class="swatch" data-color="#22d3ee" style="--c:#22d3ee"></button>
+                  <button class="swatch" data-color="#ea580c" style="--c:#ea580c"></button>
+                  <button class="swatch" data-color="#eab308" style="--c:#eab308"></button>
+                  <label class="swatch custom-swatch" title="Свій колір">
+                    <input type="color" id="accentPicker" value="#0a0a0a">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-col">
+              <div class="panel stagger" style="--i:2">
+                <div class="panel-head"><h3>Онлайн сервера</h3><span class="muted">Minecraft Server List Ping</span></div>
+                <div class="setting-row">
+                  <label class="field-label" for="serverAddressInput">Адреса сервера (host:port)</label>
+                  <input type="text" id="serverAddressInput" class="text-input" placeholder="mc.example.com:25565">
+                </div>
+                <p class="hint">Впиши адресу сервера (host:port) вручну. Лічильник оновлюється автоматично кожні 25 секунд. Підтримуються сервери Java Edition з увімкненим статусом.</p>
+              </div>
+
+              <div class="panel stagger" style="--i:3">
+                <div class="panel-head"><h3>Продуктивність</h3><span class="muted">Пам'ять для Minecraft</span></div>
+                <div class="setting-row">
+                  <div class="setting-label"><strong>Виділена RAM</strong><span class="ram-value" id="ramValue">8 ГБ</span></div>
+                  <input type="range" id="ramSlider" min="2048" max="16384" step="512" value="8192">
+                  <div class="range-labels"><span>2 ГБ</span><span>8 ГБ</span><span>16 ГБ</span></div>
+                  <p class="hint" id="ramHint">Рекомендовано 6–8 ГБ для великих модпаків</p>
+                </div>
+                <div class="setting-row toggle-row">
+                  <div><strong>Анімації інтерфейсу</strong><small>Маскот, переходи, сяйво та частинки</small></div>
+                  <label class="switch"><input type="checkbox" id="animationsToggle" checked><span></span></label>
+                </div>
+              </div>
+
+              <div class="panel stagger" style="--i:4">
+                <div class="panel-head"><h3>Гра та акаунт</h3></div>
+                <div class="setting-row">
+                  <label class="field-label" for="usernameInput">Ім'я гравця (offline)</label>
+                  <input type="text" id="usernameInput" class="text-input" value="Mansmana" maxlength="16">
+                </div>
+                <div class="setting-row two-col">
+                  <div>
+                    <label class="field-label" for="windowSizeSelect">Розмір вікна</label>
+                    <select id="windowSizeSelect" class="text-input">
+                      <option value="1280x720">1280 × 720</option>
+                      <option value="925x530">925 × 530</option>
+                      <option value="1600x900">1600 × 900</option>
+                      <option value="1920x1080">1920 × 1080</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="javaPathInput">Java (шлях або auto)</label>
+                    <input type="text" id="javaPathInput" class="text-input" placeholder="auto">
+                  </div>
+                </div>
+                <div class="setting-row toggle-row">
+                  <div><strong>Повноекранний режим</strong><small>Запускати гру одразу у fullscreen</small></div>
+                  <label class="switch"><input type="checkbox" id="fullscreenToggle"><span></span></label>
+                </div>
+                <div class="setting-row toggle-row">
+                  <div><strong>Закривати лаунчер після запуску</strong><small>Звільнити ресурси, поки граєш</small></div>
+                  <label class="switch"><input type="checkbox" id="closeOnLaunchToggle"><span></span></label>
+                </div>
+              </div>
+
+              <div class="panel stagger" style="--i:5">
+                <div class="panel-head"><h3>Каталог модів</h3><span class="muted">Опційно для CurseForge</span></div>
+                <div class="setting-row">
+                  <label class="field-label" for="cfApiKeyInput">CurseForge API Key</label>
+                  <input type="password" id="cfApiKeyInput" class="text-input" placeholder="Отримати безкоштовно на console.curseforge.com">
+                  <p class="hint">Modrinth працює одразу без ключа. Для пошуку й завантаження модів із CurseForge потрібен безкоштовний ключ розробника.</p>
+                </div>
+              </div>
+
+              <div class="panel stagger" style="--i:6">
+                <div class="panel-head"><h3>Система</h3></div>
+                <div class="info-list" id="systemInfo"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- PERSONAL CABINET -->
+        <section class="view" id="view-profile">
+          <div class="section-head stagger" style="--i:0">
+            <div>
+              <h2>Особистий кабінет</h2>
+              <p>Твій скін, режим відображення та перегляд гравців</p>
+            </div>
+            <button class="accent-btn" id="uploadSkinBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              Завантажити скін
+            </button>
+          </div>
+          <input type="file" id="skinFileInput" accept="image/png" hidden>
+
+          <div class="cabinet-grid">
+            <div class="panel cabinet-hero stagger" style="--i:1">
+              <div class="cabinet-viewer">
+                <div class="cabinet-halo"></div>
+                <canvas id="cabinetSkinCanvas" width="240" height="300"></canvas>
+                <div class="cabinet-gaze">Скін стежить за курсором</div>
+              </div>
+              <div class="cabinet-info">
+                <div class="cabinet-kicker">ГРАВЕЦЬ</div>
+                <div class="cabinet-name" id="cabinetName">Player</div>
+                <div class="cabinet-uuid" id="cabinetUuid">—</div>
+                <div class="lookup-row" style="margin-top:12px;max-width:300px">
+                  <input type="text" id="cabinetNickInput" class="text-input" placeholder="Твій нікнейм" maxlength="16">
+                  <button class="accent-btn" id="cabinetNickSave" style="height:40px">Змінити</button>
+                </div>
+                <div class="cabinet-badges" id="cabinetBadges"></div>
+                <div class="cabinet-source" id="cabinetSkinSource"></div>
+                <div class="cabinet-stats" id="cabinetStats"></div>
+                <div style="display:flex;gap:9px;flex-wrap:wrap">
+                  <button class="accent-btn" id="switchSkinSourceBtn" style="height:38px">Показати інший скін</button>
+                  <button class="ghost-btn" id="setDefaultSkinBtn" style="height:38px">Стандартний Стів</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cabinet-side">
+              <div class="panel stagger" style="--i:2">
+                <div class="panel-head"><h3>Режим скінів</h3><span class="muted">Як бачити інших гравців</span></div>
+                <div class="mode-list" id="skinModeList">
+                  <button class="mode-card" data-mode="tlauncher">
+                    <strong>TLauncher / Спільнота</strong>
+                    <small>Скіни гравців за нікнеймом із публічного реєстру, включно з TLauncher</small>
+                  </button>
+                  <button class="mode-card" data-mode="official">
+                    <strong>Офіційні (Mojang)</strong>
+                    <small>Скіни лише з офіційних акаунтів Mojang за UUID</small>
+                  </button>
+                  <button class="mode-card" data-mode="solo">
+                    <strong>Соло</strong>
+                    <small>Лише твій локальний скін, без зовнішніх запитів</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel stagger" style="--i:3">
+                <div class="panel-head"><h3>Переглянути гравця</h3><span class="muted" id="lookupModeLabel">TLauncher</span></div>
+                <div class="lookup-row">
+                  <input type="text" id="lookupNick" class="text-input" placeholder="Нікнейм гравця…" maxlength="16">
+                  <button class="accent-btn" id="lookupBtn">Переглянути</button>
+                </div>
+                <div class="lookup-result" id="lookupResult" hidden>
+                  <canvas id="lookupSkinCanvas" width="110" height="140"></canvas>
+                  <div id="lookupInfo"></div>
+                </div>
+              </div>
+
+              <div class="panel stagger" style="--i:4">
+                <div class="panel-head"><h3>Мій нік для скіна</h3><span class="muted" id="identityModeLabel">TLauncher</span></div>
+                <div class="lookup-row">
+                  <input type="text" id="identityNick" class="text-input" placeholder="Твій нікнейм…" maxlength="16">
+                  <button class="accent-btn" id="identitySaveBtn">Прив'язати</button>
+                </div>
+                <p class="hint" id="identityHint">Нік прив'язаний до скіна: для офіційного акаунта Mojang скін автоматично береться за ніком, для TLauncher — з публічного реєстру.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel stagger" style="margin-top:18px">
+            <div class="panel-head"><h3>Моя бібліотека скінів</h3><span class="muted" id="skinCount">0</span></div>
+            <div class="skin-library" id="skinLibrary"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete confirmation modal -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal">
+      <h3>Видалити версію?</h3>
+      <p id="deleteModalText">Цю дію не можна скасувати.</p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="deleteCancel">Скасувати</button>
+        <button class="danger-btn" id="deleteConfirm">Видалити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import modal -->
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal">
+      <h3>Імпортувати інстанс</h3>
+      <p>Вкажи шлях до ZIP-архіву з папкою гри (mods, config, saves). Архів буде розпаковано в окрему папку інстансів.</p>
+      <input type="text" id="modalZipInput" class="text-input" placeholder="C:\Users\user\OneDrive\Рабочий стол\NeoForge 1.21.1.zip">
+      <div class="modal-actions">
+        <button class="ghost-btn" id="modalCancel">Скасувати</button>
+        <button class="accent-btn desktop-only" id="modalBrowse">Обрати файл…</button>
+        <button class="accent-btn" id="modalConfirm">Імпортувати</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/js/skinview.js"></script>
+  <script src="/js/mascots.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
