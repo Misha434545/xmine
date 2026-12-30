@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xmine.netlify.app/sitemap.xml
+Sitemap: https://xmine-launcher.tkatchuk-miha.workers.dev/sitemap.xml
